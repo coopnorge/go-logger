@@ -1,7 +1,7 @@
 github.com/bmatcuk/doublestar/v4 v4.10.4 h1:oTKkRmRuOsKMqFe1AQazd9gGBFNEpOmgKp/xzB97dnA=
 github.com/bmatcuk/doublestar/v4 v4.10.4/go.mod h1:xBQ8jztBU6kakFMg+8WGxn0c6z1fTSPVIjEY1Wr7jzc=
-github.com/coopnorge/mage v0.48.1 h1:8RY3gRfXbFIDOAfKYJw//c1SIIr4wsjIhpOgmFhplow=
-github.com/coopnorge/mage v0.48.1/go.mod h1:TibQbSzRzYgiTgV1swFD+kiPZTvZkiCv9g++Rltw8Iw=
+github.com/coopnorge/mage v0.49.0 h1:694w3o+KXFubofEIj+0bvRwAdI/ho/eUHJIOCBHdBio=
+github.com/coopnorge/mage v0.49.0/go.mod h1:NWQ8P/6fRzvsQkhhP7BsAgB8H1lYYUsSyVOWchAN6rY=
 github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
 github.com/datolabs-io/go-backstage/v3 v3.2.0 h1:t451wJ44SBaXggkErMM8qvLjEQTvx46oFIeKykldlaU=
 github.com/datolabs-io/go-backstage/v3 v3.2.0/go.mod h1:8ttnYlIi7EA7hSso71PceQyC6N8WS/vL+SrTSXL68R4=
