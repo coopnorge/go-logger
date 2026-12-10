@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/coopnorge/mage v0.49.0
 	github.com/glebarez/sqlite v1.11.0
-	github.com/go-kratos/kratos/v2 v2.9.2
+	github.com/go-kratos/kratos/v3 v3.0.0
 	github.com/labstack/gommon v0.5.0
 	github.com/pressly/goose/v3 v3.30.1
 	github.com/sirupsen/logrus v1.10.2
