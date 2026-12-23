@@ -1,6 +1,6 @@
 module github.com/coopnorge/go-logger
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/coopnorge/mage v0.54.0
