@@ -27,7 +27,7 @@ const (
 )
 
 // getCaller retrieves the name of the first non-go-logger calling function
-func getCaller() *runtime.Frame {
+func getCaller(extraSkip ...int) *runtime.Frame {
 	// cache this package's fully-qualified name
 	callerInitOnce.Do(func() {
 		pcs := make([]uintptr, maximumCallerDepth)
@@ -44,10 +44,14 @@ func getCaller() *runtime.Frame {
 
 		minimumCallerDepth = knownGoLoggerFrames
 	})
+	callerDepth := minimumCallerDepth
+	if len(extraSkip) > 0 && extraSkip[0] > 0 {
+		callerDepth += extraSkip[0]
+	}
 
 	// Restrict the lookback frames to avoid runaway lookups
 	pcs := make([]uintptr, maximumCallerDepth)
-	depth := runtime.Callers(minimumCallerDepth, pcs)
+	depth := runtime.Callers(callerDepth, pcs)
 	frames := runtime.CallersFrames(pcs[:depth])
 
 	var prev runtime.Frame

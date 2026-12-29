@@ -10,9 +10,10 @@ import (
 
 // Entry represents a logging entry and all supported method we use
 type Entry struct {
-	logger  *Logger
-	fields  Fields
-	context context.Context
+	logger     *Logger
+	fields     Fields
+	context    context.Context
+	callerSkip int
 }
 
 // WithError is a convenience wrapper for WithField("error", err)
@@ -33,18 +34,28 @@ func (e *Entry) WithFields(fields Fields) *Entry {
 	maps.Copy(newFields, e.fields)
 	// Set new fields
 	maps.Copy(newFields, fields)
-	return &Entry{logger: e.logger, fields: newFields, context: e.context}
+	return &Entry{logger: e.logger, fields: newFields, context: e.context, callerSkip: e.callerSkip}
 }
 
 // WithContext sets the context for the log-message. Useful when using hooks.
 func (e *Entry) WithContext(ctx context.Context) *Entry {
 	// Make a copy, to prevent mutation of the old entry
-	return &Entry{logger: e.logger, fields: e.fields, context: ctx}
+	return &Entry{logger: e.logger, fields: e.fields, context: ctx, callerSkip: e.callerSkip}
 }
 
-func addCallerFields(logrusFields logrus.Fields, reportCaller bool) {
+// WithCallerSkip adjusts the stack depth used to identify the caller of a log
+// entry. Adapters that wrap Logger methods can use this to keep the caller
+// outside the adapter in the log entry.
+func (e *Entry) WithCallerSkip(skip int) *Entry {
+	if skip < 0 {
+		skip = 0
+	}
+	return &Entry{logger: e.logger, fields: e.fields, context: e.context, callerSkip: e.callerSkip + skip}
+}
+
+func addCallerFields(logrusFields logrus.Fields, reportCaller bool, callerSkip int) {
 	if reportCaller {
-		frame := getCaller()
+		frame := getCaller(callerSkip)
 		logrusFields["file"] = fmt.Sprintf("%s:%v", frame.File, frame.Line)
 		logrusFields["function"] = frame.Function
 	}
@@ -103,7 +114,7 @@ func (e *Entry) Fatalf(format string, args ...any) {
 // Logf forwards a logging call
 func (e *Entry) Logf(level Level, format string, args ...any) {
 	logrusFields := logrus.Fields(e.fields)
-	addCallerFields(logrusFields, e.logger.reportCaller)
+	addCallerFields(logrusFields, e.logger.reportCaller, e.callerSkip)
 	e.logger.logrusLogger.WithContext(e.context).WithTime(e.logger.now()).WithFields(logrusFields).Logf(mapLevelToLogrusLevel(level), format, args...)
 
 	// This ensures that logging with level Fatal results in Exit regardless if using .Fatalf or .Logf(LevelFatal, ...)
@@ -115,7 +126,7 @@ func (e *Entry) Logf(level Level, format string, args ...any) {
 // Log forwards a logging call
 func (e *Entry) Log(level Level, args ...any) {
 	logrusFields := logrus.Fields(e.fields)
-	addCallerFields(logrusFields, e.logger.reportCaller)
+	addCallerFields(logrusFields, e.logger.reportCaller, e.callerSkip)
 	e.logger.logrusLogger.WithContext(e.context).WithTime(e.logger.now()).WithFields(logrusFields).Log(mapLevelToLogrusLevel(level), args...)
 
 	// This ensures that logging with level Fatal results in Exit regardless if using .Fatal or .Log(LevelFatal, ...)
