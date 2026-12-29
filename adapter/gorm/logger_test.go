@@ -2,6 +2,7 @@ package gorm
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -66,6 +67,27 @@ func TestCustomLogger(t *testing.T) {
 	output.Reset()
 	logger.Error(ctx, "This is a test")
 	assert.Contains(t, output.String(), "This is a test")
+}
+
+func TestCallerThroughAdapterIsApplication(t *testing.T) {
+	ctx := context.Background()
+	output := &strings.Builder{}
+	instance := coopLogger.New(
+		coopLogger.WithLevel(coopLogger.LevelDebug),
+		coopLogger.WithOutput(output),
+	)
+	logger, err := NewLogger(WithLogger(instance))
+	require.NoError(t, err)
+
+	logger.Info(ctx, "caller test")
+
+	var entry map[string]any
+	require.NoError(t, json.Unmarshal([]byte(output.String()), &entry))
+	caller, ok := entry["function"].(string)
+	require.True(t, ok)
+	assert.Contains(t, caller, "TestCallerThroughAdapterIsApplication")
+	assert.NotContains(t, caller, "(*Logger).Info")
+	assert.Contains(t, entry["file"], "logger_test.go")
 }
 
 func TestTraceDisabled(t *testing.T) {

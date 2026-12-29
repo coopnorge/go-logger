@@ -16,6 +16,9 @@ type Logger struct {
 	traceEnabled bool
 }
 
+// callerSkip removes the adapter and forwarding frames from caller lookup.
+const callerSkip = 2
+
 // NewLogger creates a new Gorm logger that passes message to go-logger
 //
 // To inject the logger into Gorm use
@@ -62,17 +65,17 @@ func (l *Logger) LogMode(logger.LogLevel) logger.Interface {
 
 // Info writes info level statements to the log
 func (l *Logger) Info(ctx context.Context, msg string, data ...any) {
-	l.instance.WithContext(ctx).Infof(msg, data...)
+	l.instance.WithContext(ctx).WithCallerSkip(callerSkip).Infof(msg, data...)
 }
 
 // Warn writes warn level statements to the log
 func (l *Logger) Warn(ctx context.Context, msg string, data ...any) {
-	l.instance.WithContext(ctx).Warnf(msg, data...)
+	l.instance.WithContext(ctx).WithCallerSkip(callerSkip).Warnf(msg, data...)
 }
 
 // Error writes error level statements to the log
 func (l *Logger) Error(ctx context.Context, msg string, data ...any) {
-	l.instance.WithContext(ctx).Errorf(msg, data...)
+	l.instance.WithContext(ctx).WithCallerSkip(callerSkip).Errorf(msg, data...)
 }
 
 // Trace write SQL trace to the log
@@ -82,7 +85,7 @@ func (l *Logger) Trace(ctx context.Context, begin time.Time, fc func() (sql stri
 	}
 	elapsed := time.Since(begin)
 	_, rows := fc() // sql is dropped for privacy, use tracing in Datadog instead.
-	e := l.instance.WithContext(ctx).WithField("rows", rows).WithField("elapsed", elapsed)
+	e := l.instance.WithContext(ctx).WithCallerSkip(callerSkip).WithField("rows", rows).WithField("elapsed", elapsed)
 	if err != nil {
 		e.WithError(err).Error()
 		return
